@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Merry Christmas</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Great+Vibes&display=swap" rel="stylesheet">
+
+<style>
+body{
+    margin:0;
+    background:black;
+    overflow:hidden;
+    font-family:'Playfair Display',serif;
+    color:white;
+}
+
+/* ===== TEXT ===== */
+h1{
+    position:absolute;
+    top:30px;
+    width:100%;
+    text-align:center;
+    color:#ffae00;
+    letter-spacing:4px;
+    text-shadow:0 0 25px #ffae00;
+}
+
+/* ===== CANVAS ===== */
+canvas{display:block}
+
+/* ===== LUXURY CARD ===== */
+.card-wrapper{
+    position:absolute;
+    bottom:60px;
+    width:100%;
+    display:flex;
+    justify-content:center;
+    z-index:5;
+}
+
+.card{
+    width:260px;
+    height:160px;
+    background:linear-gradient(145deg,#111,#1c1c1c);
+    border:1px solid #ffcc66;
+    border-radius:18px;
+    box-shadow:0 0 40px rgba(255,200,100,.25);
+    cursor:pointer;
+    transition:.6s;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+}
+
+.card:hover{
+    transform:scale(1.05);
+    box-shadow:0 0 70px rgba(255,200,120,.45);
+}
+
+.card span{
+    color:#ffcc66;
+    letter-spacing:2px;
+    font-size:15px;
+}
+
+/* ===== MESSAGE POPUP ===== */
+.popup{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.85);
+    backdrop-filter:blur(8px);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    opacity:0;
+    pointer-events:none;
+    transition:.6s;
+    z-index:10;
+}
+
+.popup.active{
+    opacity:1;
+    pointer-events:auto;
+}
+
+.message{
+    background:linear-gradient(160deg,#0e0e0e,#1a1a1a);
+    border:1px solid #ffd700;
+    border-radius:25px;
+    padding:60px 70px;
+    max-width:520px;
+    text-align:center;
+    box-shadow:0 0 90px rgba(255,215,120,.35);
+    animation:fadeUp 1s ease;
+}
+
+.message h2{
+    font-family:'Great Vibes',cursive;
+    font-size:56px;
+    color:#ffd700;
+    margin-bottom:25px;
+    text-shadow:0 0 30px gold;
+}
+
+.message p{
+    font-size:18px;
+    line-height:1.9;
+    color:#f5f5f5;
+}
+
+.close{
+    margin-top:35px;
+    color:#ffcc66;
+    cursor:pointer;
+    letter-spacing:2px;
+}
+
+@keyframes fadeUp{
+    from{opacity:0;transform:translateY(30px)}
+    to{opacity:1;transform:translateY(0)}
+}
+</style>
+</head>
+
+<body>
+
+<h1>MERRY CHRISTMAS</h1>
+<canvas id="canvas"></canvas>
+
+<!-- CARD -->
+<div class="card-wrapper">
+    <div class="card" onclick="openCard()">
+        <span>OPEN CARD</span>
+    </div>
+</div>
+
+<!-- POPUP MESSAGE -->
+<div class="popup" id="popup" onclick="closeCard()">
+    <div class="message" onclick="event.stopPropagation()">
+        <h2>Merry Christmas</h2>
+        <p>
+            Giữa mùa đông lạnh giá,<br>
+            mong rằng em luôn được bao bọc bởi yêu thương,<br>
+            bình yên trong từng khoảnh khắc,<br>
+            và nụ cười sẽ luôn ở bên em<br>
+            không chỉ trong Giáng Sinh này<br>
+            mà cả những ngày sau đó.
+        </p>
+        <div class="close">CLOSE</div>
+    </div>
+</div>
+
+<script>
+/* ===== CANVAS TREE ===== */
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+
+const cx=canvas.width/2;
+const topY=130;
+const height=430;
+const base=320;
+
+const colors=["#ffd700","#ffb347","#ff8c42","#ff5e57","#ffcc66"];
+const dots=[];
+
+for(let i=0;i<900;i++){
+    let y=Math.random()*height;
+    let w=(y/height)*base;
+    dots.push({
+        x:cx+(Math.random()-0.5)*w,
+        y:topY+y,
+        r:Math.random()*2+0.6,
+        c:colors[Math.floor(Math.random()*colors.length)],
+        a:Math.random()*6,
+        s:Math.random()*0.02+0.01
+    });
+}
+
+function star(){
+    ctx.save();
+    ctx.translate(cx,topY-25);
+    ctx.fillStyle="#ffd700";
+    ctx.shadowColor="gold";
+    ctx.shadowBlur=35;
+    ctx.beginPath();
+    for(let i=0;i<5;i++){
+        ctx.lineTo(Math.cos((18+i*72)*Math.PI/180)*18,
+                   -Math.sin((18+i*72)*Math.PI/180)*18);
+        ctx.lineTo(Math.cos((54+i*72)*Math.PI/180)*8,
+                   -Math.sin((54+i*72)*Math.PI/180)*8);
+    }
+    ctx.fill();
+    ctx.restore();
+}
+
+function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    star();
+    dots.forEach(d=>{
+        d.a+=d.s;
+        ctx.globalAlpha=.6+Math.sin(d.a)*.4;
+        ctx.fillStyle=d.c;
+        ctx.shadowColor=d.c;
+        ctx.shadowBlur=12;
+        ctx.beginPath();
+        ctx.arc(d.x,d.y,d.r,0,Math.PI*2);
+        ctx.fill();
+    });
+    requestAnimationFrame(animate);
+}
+animate();
+
+/* ===== CARD ===== */
+function openCard(){
+    document.getElementById("popup").classList.add("active");
+}
+function closeCard(){
+    document.getElementById("popup").classList.remove("active");
+}
+</script>
+
+</body>
+</html>
